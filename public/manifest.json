@@ -1,0 +1,9 @@
+{
+  "name": "GymFlow Member Portal",
+  "short_name": "GymFlow",
+  "description": "QR Check-In Pass, Class Bookings, and Invoices",
+  "start_url": "/portal",
+  "display": "standalone",
+  "background_color": "#09090b",
+  "theme_color": "#10b981"
+}
