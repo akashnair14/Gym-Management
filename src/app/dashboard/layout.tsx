@@ -15,6 +15,7 @@ const navItems = [
   { href: "/kiosk", label: "Check-In Kiosk", icon: QrCode },
   { href: "/dashboard/plans", label: "Plans & Billing", icon: CreditCard },
   { href: "/dashboard/classes", label: "Classes", icon: Calendar },
+  { href: "/dashboard/logs", label: "Logs & Errors", icon: Settings },
   { href: "/dashboard/settings", label: "Settings", icon: Settings },
 ];
 

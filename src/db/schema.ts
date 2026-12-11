@@ -245,3 +245,30 @@ export const classBookings = pgTable(
 );
 
 export * from "./auth-schema";
+
+export const logLevelEnum = pgEnum("log_level", [
+  "INFO",
+  "WARN",
+  "ERROR",
+  "CRITICAL",
+]);
+
+// 11. System & Error Logs (Maintenance & Insights)
+export const systemLogs = pgTable(
+  "system_logs",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    organizationId: uuid("organization_id").references(() => organizations.id, {
+      onDelete: "set null",
+    }),
+    level: logLevelEnum("level").default("INFO").notNull(),
+    source: text("source").notNull(), // e.g. auth, kiosk, stripe, onboarding
+    message: text("message").notNull(),
+    metadata: text("metadata"),
+    resolved: boolean("resolved").default(false).notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [
+    index("system_logs_level_time_idx").on(table.level, table.createdAt),
+  ]
+);
