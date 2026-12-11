@@ -106,9 +106,7 @@ export const organizationMembers = pgTable(
     branchId: uuid("branch_id").references(() => branches.id, {
       onDelete: "set null",
     }),
-    userId: uuid("user_id")
-      .references(() => users.id, { onDelete: "cascade" })
-      .notNull(),
+    userId: text("user_id").notNull(),
     role: roleEnum("role").default("MEMBER").notNull(),
     qrToken: text("qr_token").unique(),
     emergencyContact: text("emergency_contact"),
@@ -177,9 +175,7 @@ export const invoices = pgTable(
     paymentMethod: paymentMethodEnum("payment_method").notNull(),
     status: invoiceStatusEnum("status").default("PAID").notNull(),
     stripeInvoiceId: text("stripe_invoice_id"),
-    recordedByUserId: uuid("recorded_by_user_id").references(() => users.id, {
-      onDelete: "set null",
-    }),
+    recordedByUserId: text("recorded_by_user_id"),
     paidAt: timestamp("paid_at"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
