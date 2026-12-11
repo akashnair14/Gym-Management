@@ -1,4 +1,5 @@
 {
+  "id": "/portal",
   "name": "GymFlow Member Portal",
   "short_name": "GymFlow",
   "description": "QR Check-In Pass, Class Bookings, and Invoices",
@@ -7,6 +8,7 @@
   "orientation": "portrait",
   "background_color": "#09090b",
   "theme_color": "#10b981",
+  "categories": ["fitness", "health", "business"],
   "icons": [
     {
       "src": "/icon-192.png",
@@ -19,6 +21,20 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "My QR Pass",
+      "short_name": "QR Pass",
+      "url": "/portal",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Check-In Kiosk",
+      "short_name": "Kiosk",
+      "url": "/kiosk",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
     }
   ]
 }
