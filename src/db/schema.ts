@@ -243,3 +243,5 @@ export const classBookings = pgTable(
   },
   (table) => [index("bookings_class_idx").on(table.classId)]
 );
+
+export * from "./auth-schema";
