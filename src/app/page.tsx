@@ -126,6 +126,36 @@ export default function HomePage() {
               </Link>
             </div>
           </div>
+
+          {/* Product Preview */}
+          <div className="mt-14 rounded-xl border border-zinc-800/80 bg-zinc-900/40 p-4 sm:p-6">
+            <div className="flex items-center justify-between border-b border-zinc-800/80 pb-3 mb-4 text-xs text-zinc-400">
+              <span className="font-medium text-zinc-200">
+                Main Studio · Owner Dashboard
+              </span>
+              <span className="rounded bg-emerald-500/10 px-2 py-0.5 text-emerald-400 font-medium">
+                Live Preview
+              </span>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-4">
+              {[
+                { label: "Monthly Revenue", value: "₹2,48,500" },
+                { label: "Active Members", value: "161" },
+                { label: "Today Check-Ins", value: "48" },
+                { label: "Expiring (7d)", value: "6" },
+              ].map((stat) => (
+                <div
+                  key={stat.label}
+                  className="rounded-lg border border-zinc-800/80 bg-zinc-950 p-4"
+                >
+                  <p className="text-xs text-zinc-400">{stat.label}</p>
+                  <p className="mt-1.5 text-xl font-semibold text-white tabular-nums">
+                    {stat.value}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
         </section>
 
         {/* Features */}
