@@ -8,6 +8,7 @@ import {
   Calendar,
   Settings,
 } from "lucide-react";
+import { SignOutButton } from "@/components/sign-out-button";
 
 const navItems = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
@@ -72,6 +73,7 @@ export default function DashboardLayout({
             >
               Add Member
             </Link>
+            <SignOutButton />
           </div>
         </header>
 
