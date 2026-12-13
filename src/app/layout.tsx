@@ -13,7 +13,10 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "GymFlow — Gym Management SaaS",
+  title: {
+    default: "GymFlow — Gym Management SaaS",
+    template: "%s — GymFlow",
+  },
   description: "Member billing, QR check-ins, and multi-branch scheduling.",
   manifest: "/manifest.json",
 };

@@ -1,4 +1,10 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
+
+export const metadata: Metadata = {
+  title: "Dashboard",
+  description: "Overview of gym members, check-ins, revenue, and upcoming classes.",
+};
 import { eq, desc } from "drizzle-orm";
 import { db } from "@/db";
 import {
