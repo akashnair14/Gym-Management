@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Dumbbell } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
+import { validateEmail, validatePassword } from "@/lib/validation";
 
 export default function SignInPage() {
   const router = useRouter();
@@ -12,10 +13,28 @@ export default function SignInPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [shaking, setShaking] = useState(false);
+
+  function triggerShake() {
+    setShaking(false);
+    requestAnimationFrame(() => {
+      setShaking(true);
+      setTimeout(() => setShaking(false), 400);
+    });
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+
+    const emailErr = validateEmail(email);
+    const passwordErr = validatePassword(password);
+    if (emailErr || passwordErr) {
+      setError(emailErr || passwordErr);
+      triggerShake();
+      return;
+    }
+
     setLoading(true);
     try {
       const { error: authError } = await authClient.signIn.email({
@@ -24,20 +43,26 @@ export default function SignInPage() {
       });
       if (authError) {
         setError(authError.message || "Invalid credentials");
+        triggerShake();
       } else {
         router.push("/dashboard");
         router.refresh();
       }
     } catch {
       setError("Unable to sign in. Check your database connection.");
+      triggerShake();
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100 flex items-center justify-center px-4">
-      <div className="w-full max-w-md rounded-2xl border border-zinc-800 bg-zinc-900/60 p-8">
+    <div className="min-h-svh bg-zinc-950 text-zinc-100 flex items-center justify-center px-4">
+      <div
+        className={`w-full max-w-md rounded-2xl border border-zinc-800 bg-zinc-900/60 p-8 ${
+          shaking ? "animate-shake" : ""
+        }`}
+      >
         <Link href="/" className="flex items-center gap-2 font-bold text-xl mb-6">
           <Dumbbell className="h-6 w-6 text-emerald-400" />
           <span>GymFlow</span>

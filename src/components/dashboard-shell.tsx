@@ -19,7 +19,7 @@ import {
   ArrowLeft,
 } from "lucide-react";
 import { SignOutButton } from "@/components/sign-out-button";
-import { QuickActionFab } from "@/components/ui-interactions";
+import { QuickActionFab, FirstTimeTooltip } from "@/components/ui-interactions";
 
 const navItems = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
@@ -223,13 +223,6 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             >
               <Menu className="h-4 w-4" />
             </button>
-            <button
-              onClick={() => router.back()}
-              className="md:hidden rounded-md border border-zinc-800 p-1.5 text-zinc-400 hover:text-white"
-              aria-label="Go back"
-            >
-              <ArrowLeft className="h-4 w-4" />
-            </button>
             {/* 9. Compact title fades in as big title scrolls away */}
             <h1
               className={`text-sm font-semibold text-zinc-100 transition-all duration-200 ${
@@ -250,7 +243,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             </Link>
             <Link
               href="/dashboard/members"
-              className="rounded-md bg-emerald-500 px-3 py-1.5 text-xs font-medium text-zinc-950 hover:bg-emerald-400 transition-colors"
+              className="hidden sm:inline-flex rounded-md bg-emerald-500 px-3 py-1.5 text-xs font-medium text-zinc-950 hover:bg-emerald-400 transition-colors"
             >
               Add Member
             </Link>
@@ -316,13 +309,17 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           </div>
         )}
 
-        {/* 1, 2, 3, 5, 6. Mobile Floating Pill Tab Bar (shrinks on scroll, grows into menu, bottom search, animated icons) */}
-        <div className="fixed bottom-4 inset-x-3 z-40 mx-auto max-w-md md:hidden">
-          <div
-            className={`overflow-hidden border border-zinc-800/90 bg-zinc-950/90 backdrop-blur-xl shadow-2xl transition-all duration-300 ${
-              bottomMenuOpen || searchOpen ? "rounded-3xl" : "rounded-full"
-            }`}
-          >
+        {/* First-time user tooltip on mobile */}
+        <div className="fixed bottom-20 right-4 z-40 md:hidden max-w-xs">
+          <FirstTimeTooltip
+            storageKey="gymflow_tip_quick_actions"
+            message="Tap + to add a member or open the check-in kiosk."
+          />
+        </div>
+
+        {/* Native Docked Mobile Tab Bar */}
+        <div className="fixed bottom-0 inset-x-0 z-40 md:hidden border-t border-zinc-800/80 bg-zinc-950/95 backdrop-blur-xl pb-[env(safe-area-inset-bottom)]">
+          <div className="mx-auto max-w-md">
             {/* 3. Expanded Menu growing up from the bottom bar */}
             {bottomMenuOpen && (
               <div className="border-b border-zinc-800/80 p-3 space-y-1">
@@ -401,7 +398,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                 isCompact ? "px-2 py-1.5" : "px-3 py-2.5"
               }`}
             >
-              {tabItems.map((item) => {
+              {tabItems.slice(0, 3).map((item) => {
                 const isActive =
                   item.href === "/dashboard"
                     ? pathname === "/dashboard"
@@ -443,22 +440,6 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                   </Link>
                 );
               })}
-
-              {/* 6. Thumb Search Toggle */}
-              <button
-                type="button"
-                onClick={() => {
-                  setSearchOpen((prev) => !prev);
-                  setBottomMenuOpen(false);
-                }}
-                className={`flex flex-col items-center gap-0.5 rounded-full px-2 py-1 text-[10px] ${
-                  searchOpen ? "text-emerald-400" : "text-zinc-400"
-                }`}
-                aria-label="Search navigation"
-              >
-                <Search className="h-4 w-4" />
-                {!isCompact && <span>Search</span>}
-              </button>
 
               {/* 3. Expand Bottom Menu Toggle */}
               <button

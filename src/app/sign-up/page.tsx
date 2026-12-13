@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Check, Dumbbell, MailCheck } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
+import { validateEmail, validateName, validatePassword } from "@/lib/validation";
 
 export default function SignUpPage() {
   const [name, setName] = useState("");
@@ -17,6 +18,15 @@ export default function SignUpPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+
+    const nameErr = validateName(name);
+    const emailErr = validateEmail(email);
+    const passwordErr = validatePassword(password, { requireStrong: true });
+    if (nameErr || emailErr || passwordErr) {
+      setError(nameErr || emailErr || passwordErr);
+      return;
+    }
+
     setLoading(true);
     try {
       const { error: authError } = await authClient.signUp.email({

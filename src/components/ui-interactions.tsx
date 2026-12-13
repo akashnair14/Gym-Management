@@ -449,3 +449,42 @@ export function EmptyState({
     </div>
   );
 }
+
+/**
+ * 12. Dismissible first-time user tooltip persisted in localStorage.
+ */
+export function FirstTimeTooltip({
+  storageKey,
+  message,
+  className = "",
+}: {
+  storageKey: string;
+  message: string;
+  className?: string;
+}) {
+  const [visible, setVisible] = useState(() => {
+    if (typeof window === "undefined") return false;
+    return !localStorage.getItem(storageKey);
+  });
+
+  if (!visible) return null;
+
+  return (
+    <div
+      role="status"
+      className={`animate-fade-up rounded-xl border border-zinc-700/80 bg-zinc-900 px-3.5 py-2.5 text-xs text-zinc-100 shadow-tinted flex items-center gap-3 ${className}`}
+    >
+      <span>{message}</span>
+      <button
+        type="button"
+        onClick={() => {
+          localStorage.setItem(storageKey, "1");
+          setVisible(false);
+        }}
+        className="rounded-md bg-emerald-500/20 px-2 py-1 text-[11px] font-medium text-emerald-300 hover:bg-emerald-500/30 transition-colors shrink-0"
+      >
+        Got it
+      </button>
+    </div>
+  );
+}

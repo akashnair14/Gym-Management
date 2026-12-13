@@ -116,33 +116,35 @@ async function DashboardData() {
   return (
     <div className="space-y-8">
       <div>
-        <h2 className="text-xl font-semibold tracking-tight text-white">
-          Overview
-        </h2>
-        <p className="text-sm text-zinc-400 mt-1">
+        <p className="text-sm text-zinc-400">
           Real-time snapshot for {branchName} ({localeConfig.timeZone} ·{" "}
           {localeConfig.currency}).
         </p>
       </div>
 
-      <div className="grid gap-px bg-zinc-800/70 sm:grid-cols-2 lg:grid-cols-4 border border-zinc-800/70 rounded-lg overflow-hidden">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {kpis.map((kpi) => (
-          <div key={kpi.label} className="bg-zinc-950 p-5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-zinc-400">
+          <div
+            key={kpi.label}
+            className="rounded-2xl bg-zinc-900/60 p-4 sm:p-5 transition-colors hover:bg-zinc-900/90"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-medium text-zinc-400 truncate">
                 {kpi.label}
               </span>
-              <ArrowUpRight className="h-3.5 w-3.5 text-zinc-600" />
+              <ArrowUpRight className="h-3.5 w-3.5 text-zinc-600 shrink-0" />
             </div>
-            <p className="mt-2 text-2xl font-semibold tracking-tight text-white tabular-nums">
+            <p className="mt-2 text-xl sm:text-2xl font-semibold tracking-tight text-white tabular-nums">
               {kpi.value}
             </p>
-            <p className="mt-1 text-xs text-zinc-500">{kpi.note}</p>
+            <p className="mt-1 text-[11px] sm:text-xs text-zinc-500 line-clamp-1">
+              {kpi.note}
+            </p>
           </div>
         ))}
       </div>
 
-      <div className="rounded-lg border border-zinc-800/80 bg-zinc-950 overflow-hidden">
+      <div className="rounded-2xl bg-zinc-900/60 overflow-hidden">
         <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-800/80">
           <h3 className="text-sm font-medium text-white">Recent Check-Ins</h3>
           <span className="text-xs text-zinc-500 flex items-center gap-1.5">
