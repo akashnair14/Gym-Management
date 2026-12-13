@@ -32,50 +32,54 @@ async function DashboardData() {
   }[] = [];
 
   if (ctx?.organizationId) {
-    const dbMemberships = await db
-      .select({
-        status: memberships.status,
-        priceCents: plans.priceCents,
-        interval: plans.interval,
-        currentPeriodEnd: memberships.currentPeriodEnd,
-      })
-      .from(memberships)
-      .innerJoin(plans, eq(memberships.planId, plans.id))
-      .innerJoin(
-        organizationMembers,
-        eq(memberships.memberId, organizationMembers.id)
-      )
-      .where(eq(organizationMembers.organizationId, ctx.organizationId));
+    try {
+      const dbMemberships = await db
+        .select({
+          status: memberships.status,
+          priceCents: plans.priceCents,
+          interval: plans.interval,
+          currentPeriodEnd: memberships.currentPeriodEnd,
+        })
+        .from(memberships)
+        .innerJoin(plans, eq(memberships.planId, plans.id))
+        .innerJoin(
+          organizationMembers,
+          eq(memberships.memberId, organizationMembers.id)
+        )
+        .where(eq(organizationMembers.organizationId, ctx.organizationId));
 
-    records = dbMemberships.map((m) => ({
-      status: m.status,
-      priceCents: m.priceCents,
-      interval: (m.interval as MembershipRecord["interval"]) || "month",
-      currentPeriodEnd: m.currentPeriodEnd,
-    }));
+      records = dbMemberships.map((m) => ({
+        status: m.status,
+        priceCents: m.priceCents,
+        interval: (m.interval as MembershipRecord["interval"]) || "month",
+        currentPeriodEnd: m.currentPeriodEnd,
+      }));
 
-    const dbCheckIns = await db
-      .select({
-        id: checkIns.id,
-        name: users.name,
-        status: checkIns.status,
-      })
-      .from(checkIns)
-      .innerJoin(
-        organizationMembers,
-        eq(checkIns.memberId, organizationMembers.id)
-      )
-      .innerJoin(users, eq(organizationMembers.userId, users.id))
-      .where(eq(organizationMembers.organizationId, ctx.organizationId))
-      .orderBy(desc(checkIns.checkedInAt))
-      .limit(5);
+      const dbCheckIns = await db
+        .select({
+          id: checkIns.id,
+          name: users.name,
+          status: checkIns.status,
+        })
+        .from(checkIns)
+        .innerJoin(
+          organizationMembers,
+          eq(checkIns.memberId, organizationMembers.id)
+        )
+        .innerJoin(users, eq(organizationMembers.userId, users.id))
+        .where(eq(organizationMembers.organizationId, ctx.organizationId))
+        .orderBy(desc(checkIns.checkedInAt))
+        .limit(5);
 
-    recentCheckIns = dbCheckIns.map((c) => ({
-      id: c.id,
-      name: c.name,
-      plan: "Member",
-      status: c.status,
-    }));
+      recentCheckIns = dbCheckIns.map((c) => ({
+        id: c.id,
+        name: c.name,
+        plan: "Member",
+        status: c.status,
+      }));
+    } catch (err) {
+      console.error("Dashboard query error:", err);
+    }
   }
 
   const metrics = computeDashboardMetrics(records, new Date());

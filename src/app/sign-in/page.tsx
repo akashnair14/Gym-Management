@@ -25,7 +25,8 @@ export default function SignInPage() {
       if (authError) {
         setError(authError.message || "Invalid credentials");
       } else {
-        router.push("/onboarding");
+        router.push("/dashboard");
+        router.refresh();
       }
     } catch {
       setError("Unable to sign in. Check your database connection.");
