@@ -242,3 +242,210 @@ export function QuickActionFab() {
     </div>
   );
 }
+
+
+/**
+ * 2. Continuous step progress indicator connecting completed steps.
+ */
+export function StepProgress({
+  steps,
+  currentStep,
+}: {
+  steps: string[];
+  currentStep: number;
+}) {
+  return (
+    <nav aria-label="Progress" className="flex items-center w-full">
+      {steps.map((label, idx) => {
+        const completed = idx < currentStep;
+        const active = idx === currentStep;
+        return (
+          <div key={label} className="flex items-center flex-1 last:flex-none">
+            <div className="flex items-center gap-2 shrink-0">
+              <span
+                className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-semibold transition-colors duration-300 ${
+                  completed
+                    ? "bg-emerald-500 text-zinc-950"
+                    : active
+                    ? "border-2 border-emerald-400 text-emerald-400 bg-zinc-900"
+                    : "border border-zinc-700 text-zinc-500 bg-zinc-900"
+                }`}
+              >
+                {completed ? <Check className="h-3.5 w-3.5" /> : idx + 1}
+              </span>
+              <span
+                className={`text-xs font-medium hidden sm:inline transition-colors duration-300 ${
+                  completed || active ? "text-zinc-100" : "text-zinc-500"
+                }`}
+              >
+                {label}
+              </span>
+            </div>
+            {idx < steps.length - 1 && (
+              <div className="mx-2 h-0.5 flex-1 bg-zinc-800 overflow-hidden rounded-full">
+                <div
+                  className="h-full bg-emerald-500 transition-transform duration-300 ease-out origin-left"
+                  style={{ transform: `scaleX(${completed ? 1 : 0})` }}
+                />
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </nav>
+  );
+}
+
+/**
+ * 3. Skeleton wrapper that cross-fades placeholders into real content.
+ */
+export function SkeletonFade({
+  loading,
+  skeleton,
+  children,
+  className = "",
+}: {
+  loading: boolean;
+  skeleton: React.ReactNode;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={`relative fade-group ${className}`}>
+      <div
+        aria-hidden={!loading}
+        className={`transition-opacity duration-300 ${
+          loading ? "opacity-100" : "opacity-0 pointer-events-none absolute inset-0"
+        }`}
+      >
+        {skeleton}
+      </div>
+      <div
+        className={`transition-opacity duration-300 ${
+          loading ? "opacity-0" : "opacity-100"
+        }`}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * 7. Hold-to-confirm destructive button: fills up while held, cancels on early release.
+ */
+export function HoldToConfirmButton({
+  onConfirm,
+  children,
+  holdMs = 900,
+  className = "",
+}: {
+  onConfirm: () => void | Promise<void>;
+  children: React.ReactNode;
+  holdMs?: number;
+  className?: string;
+}) {
+  const [holding, setHolding] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const rafRef = useRef<number | null>(null);
+  const startRef = useRef<number>(0);
+
+  const cancelHold = () => {
+    setHolding(false);
+    setProgress(0);
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+  };
+
+  const startHold = () => {
+    setHolding(true);
+    startRef.current = performance.now();
+    const tick = (now: number) => {
+      const elapsed = now - startRef.current;
+      const pct = Math.min(1, elapsed / holdMs);
+      setProgress(pct);
+      if (pct >= 1) {
+        cancelHold();
+        void onConfirm();
+      } else {
+        rafRef.current = requestAnimationFrame(tick);
+      }
+    };
+    rafRef.current = requestAnimationFrame(tick);
+  };
+
+  return (
+    <button
+      type="button"
+      onPointerDown={startHold}
+      onPointerUp={cancelHold}
+      onPointerLeave={cancelHold}
+      onPointerCancel={cancelHold}
+      onKeyDown={(e) => {
+        if (e.key === " " || e.key === "Enter") startHold();
+      }}
+      onKeyUp={cancelHold}
+      className={`relative overflow-hidden inline-flex items-center justify-center gap-2 rounded-md border border-red-500/40 bg-red-500/10 px-3.5 py-2 text-xs font-medium text-red-200 select-none transition-colors hover:bg-red-500/20 ${className}`}
+    >
+      <span
+        aria-hidden="true"
+        className="absolute inset-0 bg-red-500/40 origin-left transition-none"
+        style={{ transform: `scaleX(${holding ? progress : 0})` }}
+      />
+      <span className="relative z-10">{children}</span>
+    </button>
+  );
+}
+
+/**
+ * 9. Tiny particle celebration burst for completed tasks.
+ */
+export function ParticleBurst({ active }: { active: boolean }) {
+  if (!active) return null;
+  const angles = [0, 45, 90, 135, 180, 225, 270, 315];
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center">
+      {angles.map((deg) => (
+        <span
+          key={deg}
+          className="absolute h-1.5 w-1.5 rounded-full bg-emerald-400 animate-ping"
+          style={{
+            transform: `rotate(${deg}deg) translateY(-16px)`,
+            animationDuration: "550ms",
+            animationIterationCount: 1,
+          }}
+        />
+      ))}
+    </span>
+  );
+}
+
+/**
+ * 11. Natural empty state that matches the surrounding card design.
+ */
+export function EmptyState({
+  icon,
+  title,
+  description,
+  action,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  description: string;
+  action?: React.ReactNode;
+}) {
+  return (
+    <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/40 px-6 py-10 text-center flex flex-col items-center justify-center gap-3">
+      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-zinc-800/80 text-zinc-400">
+        {icon}
+      </div>
+      <div className="space-y-1 max-w-sm">
+        <p className="text-sm font-medium text-zinc-100">{title}</p>
+        <p className="text-xs text-zinc-400">{description}</p>
+      </div>
+      {action && <div className="pt-1">{action}</div>}
+    </div>
+  );
+}

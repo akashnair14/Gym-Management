@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Dumbbell, MailCheck } from "lucide-react";
+import { Check, Dumbbell, MailCheck } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 
 export default function SignUpPage() {
@@ -47,7 +47,7 @@ export default function SignUpPage() {
   }
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100 flex items-center justify-center px-4">
+    <div className="min-h-svh bg-zinc-950 text-zinc-100 flex items-center justify-center px-4">
       <div className="w-full max-w-md rounded-2xl border border-zinc-800 bg-zinc-900/60 p-8">
         <Link href="/" className="flex items-center gap-2 font-bold text-xl mb-6">
           <Dumbbell className="h-6 w-6 text-emerald-400" />
@@ -133,8 +133,27 @@ export default function SignUpPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Min. 8 characters"
-                  className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-emerald-500 focus:outline-none"
+                  className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-emerald-500 focus-visible:ring-2 focus-visible:ring-emerald-500/40"
                 />
+                {password.length > 0 && (
+                  <ul className="mt-2 space-y-1 text-xs">
+                    {[
+                      { ok: password.length >= 8, label: "At least 8 characters" },
+                      { ok: /[A-Z]/.test(password) && /[a-z]/.test(password), label: "Upper & lowercase letters" },
+                      { ok: /\d/.test(password), label: "At least one number" },
+                    ].map((req) => (
+                      <li
+                        key={req.label}
+                        className={`flex items-center gap-1.5 transition-colors ${
+                          req.ok ? "text-emerald-400" : "text-zinc-500"
+                        }`}
+                      >
+                        <Check className={`h-3.5 w-3.5 ${req.ok ? "opacity-100" : "opacity-30"}`} />
+                        <span>{req.label}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
               <button
                 type="submit"

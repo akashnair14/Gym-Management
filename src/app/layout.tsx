@@ -13,12 +13,24 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
   title: {
     default: "GymFlow — Gym Management SaaS",
     template: "%s — GymFlow",
   },
   description: "Member billing, QR check-ins, and multi-branch scheduling.",
   manifest: "/manifest.json",
+  openGraph: {
+    type: "website",
+    siteName: "GymFlow",
+    title: "GymFlow — Gym Management SaaS",
+    description: "Member billing, QR check-ins, and multi-branch scheduling.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "GymFlow — Gym Management SaaS",
+    description: "Member billing, QR check-ins, and multi-branch scheduling.",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

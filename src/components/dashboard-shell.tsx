@@ -168,7 +168,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100 flex overflow-x-hidden">
+    <div className="min-h-svh bg-zinc-950 text-zinc-100 flex overflow-x-clip">
       {/* Desktop Sidebar */}
       <aside className="hidden md:flex w-60 flex-col border-r border-zinc-800/80 bg-zinc-950 shrink-0">
         <div className="flex h-16 items-center gap-2.5 px-5 border-b border-zinc-800/80">
@@ -362,7 +362,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Jump to page..."
                     autoFocus
-                    className="w-full bg-transparent text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none"
+                    className="w-full bg-transparent text-xs text-zinc-100 placeholder:text-zinc-500 focus-visible:ring-2 focus-visible:ring-amber-500 rounded"
                   />
                   <button
                     onClick={() => {

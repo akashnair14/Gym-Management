@@ -3,7 +3,7 @@ import { Dumbbell, ArrowLeft, LayoutDashboard } from "lucide-react";
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col items-center justify-center px-6 py-12">
+    <div className="min-h-svh bg-zinc-950 text-zinc-100 flex flex-col items-center justify-center px-6 py-12">
       <div className="max-w-md w-full text-center space-y-6">
         <Link
           href="/"
@@ -20,7 +20,7 @@ export default function NotFound() {
           <h1 className="text-3xl font-bold tracking-tight text-white">
             We couldn&apos;t find that page
           </h1>
-          <p className="text-sm text-slate-400">
+          <p className="text-sm text-zinc-400">
             The link may be broken or the page may have been moved.
           </p>
         </div>
