@@ -7,6 +7,7 @@ import {
   QrCode,
   Snowflake,
   Play,
+  Bell,
   X,
 } from "lucide-react";
 import {
@@ -72,6 +73,8 @@ export default function MembersPage() {
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<MemberStatus | "ALL">("ALL");
   const [showAddModal, setShowAddModal] = useState(false);
+  const [remindingId, setRemindingId] = useState<string | null>(null);
+  const [remindedIds, setRemindedIds] = useState<Record<string, boolean>>({});
 
   const [newName, setNewName] = useState("");
   const [newEmail, setNewEmail] = useState("");
@@ -86,6 +89,29 @@ export default function MembersPage() {
         m.id === id ? { ...m, status: toggleFreezeStatus(m.status) } : m
       )
     );
+  }
+
+  async function handleSendReminder(member: MemberItem) {
+    setRemindingId(member.id);
+    try {
+      const res = await fetch(`/api/members/${member.id}/remind`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          channel: "BOTH",
+          name: member.name,
+          email: member.email,
+          phone: member.phone,
+          planName: member.planName,
+          expiresAt: member.expiresAt,
+        }),
+      });
+      if (res.ok) {
+        setRemindedIds((prev) => ({ ...prev, [member.id]: true }));
+      }
+    } finally {
+      setRemindingId(null);
+    }
   }
 
   function handleAddMember(e: React.FormEvent) {
@@ -209,24 +235,38 @@ export default function MembersPage() {
                     {m.expiresAt}
                   </td>
                   <td className="px-4 py-3.5 text-right">
-                    {(m.status === "ACTIVE" || m.status === "FROZEN") && (
+                    <div className="inline-flex items-center gap-2">
                       <button
-                        onClick={() => handleToggleFreeze(m.id)}
-                        className="inline-flex items-center gap-1 rounded border border-zinc-800 px-2.5 py-1 text-xs text-zinc-300 hover:bg-zinc-900 transition-colors"
+                        onClick={() => handleSendReminder(m)}
+                        disabled={remindingId === m.id}
+                        className="inline-flex items-center gap-1 rounded border border-zinc-800 px-2.5 py-1 text-xs text-zinc-300 hover:bg-zinc-900 disabled:opacity-50 transition-colors"
                       >
-                        {m.status === "ACTIVE" ? (
-                          <>
-                            <Snowflake className="h-3 w-3 text-sky-400" />
-                            Freeze
-                          </>
-                        ) : (
-                          <>
-                            <Play className="h-3 w-3 text-emerald-400" />
-                            Unfreeze
-                          </>
-                        )}
+                        <Bell className="h-3 w-3 text-amber-400" />
+                        {remindingId === m.id
+                          ? "Sending..."
+                          : remindedIds[m.id]
+                            ? "Reminded"
+                            : "Remind"}
                       </button>
-                    )}
+                      {(m.status === "ACTIVE" || m.status === "FROZEN") && (
+                        <button
+                          onClick={() => handleToggleFreeze(m.id)}
+                          className="inline-flex items-center gap-1 rounded border border-zinc-800 px-2.5 py-1 text-xs text-zinc-300 hover:bg-zinc-900 transition-colors"
+                        >
+                          {m.status === "ACTIVE" ? (
+                            <>
+                              <Snowflake className="h-3 w-3 text-sky-400" />
+                              Freeze
+                            </>
+                          ) : (
+                            <>
+                              <Play className="h-3 w-3 text-emerald-400" />
+                              Unfreeze
+                            </>
+                          )}
+                        </button>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))
