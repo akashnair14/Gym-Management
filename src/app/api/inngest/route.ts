@@ -19,7 +19,7 @@ const dailyRenewalAlerts = inngest.createFunction(
     for (const member of due) {
       const msg = buildRenewalMessage(member, "EMAIL");
       await resend.emails.send({
-        from: "GymFlow <noreply@gymflow.app>",
+        from: process.env.RESEND_FROM_EMAIL || "GymFlow <onboarding@resend.dev>",
         to: member.email,
         subject: msg.subject || "Membership Renewal Reminder",
         text: msg.body,

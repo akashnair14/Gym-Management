@@ -25,7 +25,7 @@ export const auth = betterAuth({
         return;
       }
       await resend.emails.send({
-        from: "GymFlow <noreply@gymflow.app>",
+        from: process.env.RESEND_FROM_EMAIL || "GymFlow <onboarding@resend.dev>",
         to: user.email,
         subject: "Verify your GymFlow email",
         text: `Hi ${user.name},\n\nClick the link below to verify your email:\n${url}\n\n— GymFlow`,
