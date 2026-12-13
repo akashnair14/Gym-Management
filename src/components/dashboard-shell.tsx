@@ -135,9 +135,32 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 max-w-6xl w-full mx-auto">
+        <main className="flex-1 p-4 sm:p-6 pb-24 md:pb-6 max-w-6xl w-full mx-auto">
           {children}
         </main>
+
+        {/* Mobile Bottom Tab Bar */}
+        <nav className="fixed bottom-0 inset-x-0 z-40 flex md:hidden items-center justify-around border-t border-zinc-800/90 bg-zinc-950/95 backdrop-blur-md px-2 py-2">
+          {navItems.slice(0, 5).map((item) => {
+            const isActive =
+              item.href === "/dashboard"
+                ? pathname === "/dashboard"
+                : pathname.startsWith(item.href);
+
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`flex flex-col items-center gap-1 rounded-md px-2.5 py-1 text-[11px] transition-transform active:scale-95 ${
+                  isActive ? "text-emerald-400 font-medium" : "text-zinc-400"
+                }`}
+              >
+                <item.icon className="h-4 w-4" />
+                <span>{item.label.split(" ")[0]}</span>
+              </Link>
+            );
+          })}
+        </nav>
       </div>
     </div>
   );
